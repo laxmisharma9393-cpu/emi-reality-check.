@@ -1,93 +1,256 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f5f7ff">
-<title>EMI Reality Check | Buy Now, Pay Later</title>
-<style>
-:root{--ink:#202847;--muted:#66708b;--blue:#5267d9;--lav:#eef0ff;--line:#e4e8f3;--green:#18794e;--amber:#946200;--red:#b42318}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#f7f8ff,#eef8f7);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);line-height:1.5}
-.wrap{max-width:960px;margin:auto;padding:28px 16px 48px}.hero{text-align:center;padding:20px 8px 26px}.eyebrow{color:var(--blue);font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:.75rem}
-h1{font-size:clamp(2rem,6vw,3.3rem);line-height:1.08;margin:10px 0}.hero p{color:var(--muted);max-width:650px;margin:12px auto}
-.layout{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 12px 34px #27345b0d}
-h2{font-size:1.15rem;margin:0 0 16px}.field{margin:15px 0}.field label{display:flex;justify-content:space-between;gap:10px;font-weight:650;font-size:.92rem;margin-bottom:7px}
-input{width:100%;padding:12px 13px;border:1px solid #d6dced;border-radius:12px;font:inherit;color:var(--ink);background:#fcfdff}
-input:focus{outline:3px solid #dfe4ff;border-color:var(--blue)}
-.hint{font-size:.78rem;color:var(--muted);margin-top:5px}.btn{border:0;background:var(--blue);color:white;padding:13px 18px;border-radius:12px;font:inherit;font-weight:750;width:100%;cursor:pointer;margin-top:8px}.btn:hover{filter:brightness(.96)}
-.results{background:linear-gradient(160deg,#f0f2ff,#f2fbf8);border-radius:17px;padding:18px;margin-bottom:14px}
-.kicker{color:var(--muted);font-size:.85rem;font-weight:650}.big{font-size:2.25rem;font-weight:850;letter-spacing:-.04em;margin:3px 0}
-.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px}.metric strong{display:block;font-size:1.15rem;margin-top:4px}
-.status{padding:13px 14px;border-radius:13px;margin-top:13px;font-weight:650;font-size:.9rem;background:#fff7e6;color:var(--amber)}
-.status.good{background:#eaf7ef;color:var(--green)}.status.bad{background:#fff0ef;color:var(--red)}
-.bar{height:12px;background:#e8ebf4;border-radius:99px;overflow:hidden;margin:10px 0}.bar span{display:block;height:100%;width:0;background:var(--blue);border-radius:99px}
-.breakdown{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.9rem}.breakdown:last-child{border:0}
-.note{font-size:.8rem;color:var(--muted);margin-top:18px}.foot{text-align:center;color:var(--muted);font-size:.8rem;margin-top:20px}
-@media(max-width:720px){.layout{grid-template-columns:1fr}.wrap{padding:16px 12px 34px}.panel{padding:18px}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <meta name="description" content="Estimate your monthly EMI, interest and total repayment cost before you borrow.">
+  <title>EMI Reality Check | Know the full cost</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #192b3a;
+      --muted: #647583;
+      --accent: #136b61;
+      --accent-dark: #0c5149;
+      --accent-soft: #e7f4f1;
+      --line: #dce5e8;
+      --surface: #fff;
+      --page: #f5f7fb;
+      --error: #a83232;
+      --shadow: 0 16px 42px rgb(25 43 58 / 8%);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font: 16px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .page { width: min(100% - 32px, 980px); margin: 0 auto; padding: 48px 0 36px; }
+    .hero { max-width: 680px; margin: 0 auto 30px; text-align: center; }
+    .eyebrow {
+      margin: 0 0 9px;
+      color: var(--accent);
+      font-size: .76rem;
+      font-weight: 800;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0; font-size: clamp(2.1rem, 7vw, 3.4rem); line-height: 1.08; letter-spacing: -.045em; }
+    .hero-copy { margin: 14px auto 0; color: var(--muted); font-size: 1.04rem; }
+
+    .calculator {
+      display: grid;
+      grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      min-width: 0;
+      padding: 26px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    h2 { margin: 0 0 20px; font-size: 1.15rem; letter-spacing: -.01em; }
+    .field { margin: 0 0 17px; }
+    label { display: block; margin-bottom: 7px; font-size: .92rem; font-weight: 700; }
+    .optional { color: var(--muted); font-size: .8rem; font-weight: 500; }
+    input {
+      display: block;
+      width: 100%;
+      min-height: 48px;
+      padding: 11px 13px;
+      border: 1px solid #cbd7dc;
+      border-radius: 11px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+    }
+    input:focus { outline: 3px solid rgb(19 107 97 / 17%); border-color: var(--accent); }
+    .hint { margin: 6px 0 0; color: var(--muted); font-size: .78rem; }
+    button {
+      width: 100%;
+      min-height: 50px;
+      margin-top: 3px;
+      border: 0;
+      border-radius: 11px;
+      background: var(--accent);
+      color: #fff;
+      font: inherit;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    button:hover { background: var(--accent-dark); }
+    button:focus-visible { outline: 3px solid #93c9c1; outline-offset: 3px; }
+
+    .error {
+      margin: 14px 0 0;
+      color: var(--error);
+      font-size: .88rem;
+      font-weight: 650;
+    }
+    .error:empty { display: none; }
+    .result-hero { padding: 19px; border-radius: 15px; background: var(--accent-soft); }
+    .result-label { color: var(--muted); font-size: .84rem; font-weight: 650; }
+    .emi-value { margin: 1px 0 0; font-size: clamp(2rem, 7vw, 2.65rem); line-height: 1.2; font-weight: 850; letter-spacing: -.04em; }
+    .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; margin-top: 13px; }
+    .metric { padding: 14px; border: 1px solid var(--line); border-radius: 13px; }
+    .metric span { display: block; color: var(--muted); font-size: .78rem; }
+    .metric strong { display: block; margin-top: 5px; font-size: 1.08rem; overflow-wrap: anywhere; }
+    .awareness {
+      margin: 15px 0 0;
+      padding: 13px 14px;
+      border-left: 3px solid var(--accent);
+      border-radius: 0 9px 9px 0;
+      background: #f6f9fa;
+      color: #455966;
+      font-size: .86rem;
+    }
+    .disclaimer { margin: 14px 0 0; color: var(--muted); font-size: .77rem; }
+    .footer { margin-top: 22px; color: var(--muted); text-align: center; font-size: .78rem; }
+
+    @media (max-width: 700px) {
+      .page { width: min(100% - 24px, 520px); padding: 28px 0 24px; }
+      .hero { margin-bottom: 22px; }
+      .hero-copy { font-size: .96rem; }
+      .calculator { grid-template-columns: 1fr; gap: 14px; }
+      .card { padding: 20px; border-radius: 18px; }
+      h2 { margin-bottom: 16px; }
+    }
+
+    @media (max-width: 360px) {
+      .metrics { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
-<main class="wrap">
-<header class="hero">
-<div class="eyebrow">A consumer-awareness project</div>
-<h1>EMI Reality Check</h1>
-<p>Before you buy now and pay later, check what the instalment really costs. Understand the monthly payment, total repayment and interest before making a decision.</p>
-</header>
-<div class="layout">
-<section class="panel">
-<h2>Enter your purchase details</h2>
-<div class="field"><label for="price">Product price (₹)</label><input id="price" type="number" min="1" step="1" value="30000"></div>
-<div class="field"><label for="down">Down payment (₹)</label><input id="down" type="number" min="0" step="1" value="5000"></div>
-<div class="field"><label for="rate">Annual interest rate (%)</label><input id="rate" type="number" min="0" max="100" step=".1" value="14"></div>
-<div class="field"><label for="months">Repayment period (months)</label><input id="months" type="number" min="1" max="120" step="1" value="12"></div>
-<hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
-<h2>Optional affordability check</h2>
-<div class="field"><label for="income">Monthly take-home income (₹)</label><input id="income" type="number" min="0" step="1" placeholder="Enter monthly income"></div>
-<div class="field"><label for="obligations">Other monthly debt payments (₹)</label><input id="obligations" type="number" min="0" step="1" value="0"></div>
-<p class="hint">This optional check is a simple awareness indicator, not a lender's approval test.</p>
-<button class="btn" id="calculate" type="button">Calculate my EMI</button>
-</section>
-<section class="panel" aria-live="polite">
-<h2>Your EMI reality check</h2>
-<div class="results"><div class="kicker">Estimated monthly EMI</div><div class="big" id="emi">₹2,250</div><div class="kicker" id="principalLabel">Amount financed: ₹25,000</div></div>
-<div class="metrics">
-<div class="metric"><span class="kicker">Total interest</span><strong id="interest">₹2,000</strong></div>
-<div class="metric"><span class="kicker">Total repayment</span><strong id="total">₹27,000</strong></div>
-<div class="metric"><span class="kicker">Upfront payment</span><strong id="upfront">₹5,000</strong></div>
-<div class="metric"><span class="kicker">Final cost</span><strong id="finalCost">₹32,000</strong></div>
-</div>
-<div style="margin-top:18px"><div class="breakdown"><span>Original product price</span><strong id="priceOut">₹30,000</strong></div><div class="breakdown"><span>Interest as share of financed amount</span><strong id="interestPct">8.0%</strong></div><div class="breakdown"><span>Repayment duration</span><strong id="duration">12 months</strong></div></div>
-<div id="affordability" class="status">Enter your monthly income to see the optional affordability indicator.</div>
-<div class="kicker" style="margin-top:16px">Monthly income used by EMI + other debt payments</div><div class="bar"><span id="bar"></span></div>
-<div class="note">Estimate only: assumes a standard monthly reducing-balance loan with equal instalments. Actual BNPL/EMI offers may include processing fees, taxes, insurance, late charges, promotional conditions or different interest calculations. Check the lender's Key Facts Statement (KFS), repayment schedule and terms before agreeing. A “no-cost EMI” offer may still affect the displayed price or include charges.</div>
-</section>
-</div>
-<div class="foot">EMI Reality Check · Educational calculator · Not a loan offer or financial advice</div>
-</main>
-<script>
-const $=id=>document.getElementById(id);
-const money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(Math.round(n));
-function calculate(){
- const price=Number($('price').value), down=Number($('down').value), annual=Number($('rate').value), months=Number($('months').value);
- const income=Number($('income').value), other=Number($('obligations').value)||0;
- if(!Number.isFinite(price)||price<=0||!Number.isFinite(down)||down<0||down>=price||!Number.isFinite(annual)||annual<0||annual>100||!Number.isInteger(months)||months<1||months>120||other<0){alert('Please enter valid values. Down payment must be less than the product price, and the period must be 1–120 months.');return}
- const principal=price-down, r=annual/1200;
- const emi=r===0?principal/months:principal*r*Math.pow(1+r,months)/(Math.pow(1+r,months)-1);
- const total=emi*months, interest=total-principal, finalCost=down+total;
- $('emi').textContent=money(emi);$('principalLabel').textContent='Amount financed: '+money(principal);
- $('interest').textContent=money(interest);$('total').textContent=money(total);$('upfront').textContent=money(down);$('finalCost').textContent=money(finalCost);
- $('priceOut').textContent=money(price);$('interestPct').textContent=(interest/principal*100).toFixed(1)+'%';$('duration').textContent=months+' months';
- const box=$('affordability'),bar=$('bar');
- if($('income').value.trim()===''||income<=0){box.className='status';box.textContent='Enter a monthly income above zero to see the optional affordability indicator.';bar.style.width='0%';return}
- const ratio=(emi+other)/income*100;
- bar.style.width=Math.min(100,ratio)+'%';
- if(ratio<=20){box.className='status good';box.textContent='Illustrative indicator: this EMI plus other debt payments use about '+ratio.toFixed(1)+'% of monthly income. Consider your essential expenses and savings too.'}
- else if(ratio<=30){box.className='status';box.textContent='Illustrative caution: this EMI plus other debt payments use about '+ratio.toFixed(1)+'% of monthly income. Review your full budget carefully.'}
- else{box.className='status bad';box.textContent='High commitment indicator: this EMI plus other debt payments use about '+ratio.toFixed(1)+'% of monthly income. Reconsider the commitment and review your budget before proceeding.'}
-}
-$('calculate').addEventListener('click',calculate);
-['price','down','rate','months','income','obligations'].forEach(id=>$(id).addEventListener('input',calculate));
-calculate();
-</script>
+  <main class="page">
+    <header class="hero">
+      <p class="eyebrow">A consumer-awareness calculator</p>
+      <h1>EMI Reality Check</h1>
+      <p class="hero-copy">See what a loan could really cost—not just what you’ll pay each month. Estimate your EMI, interest and fees before making a commitment.</p>
+    </header>
+
+    <div class="calculator">
+      <form class="card" id="emiForm" novalidate>
+        <h2>Enter your loan details</h2>
+        <div class="field">
+          <label for="amount">Loan / purchase amount (₹)</label>
+          <input id="amount" name="amount" type="number" min="0.01" step="any" inputmode="decimal" placeholder="e.g. 500000" required>
+        </div>
+        <div class="field">
+          <label for="rate">Annual interest rate (% per annum)</label>
+          <input id="rate" name="rate" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 12" required>
+          <p class="hint">Enter 0 for an interest-free loan.</p>
+        </div>
+        <div class="field">
+          <label for="months">Tenure (months)</label>
+          <input id="months" name="months" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g. 24" required>
+        </div>
+        <div class="field">
+          <label for="fee">Processing fee (₹) <span class="optional">— optional</span></label>
+          <input id="fee" name="fee" type="number" min="0" step="any" inputmode="decimal" placeholder="0">
+        </div>
+        <button type="submit">Calculate my EMI</button>
+        <p class="error" id="error" role="alert" aria-live="polite"></p>
+      </form>
+
+      <section class="card" aria-labelledby="resultsHeading" aria-live="polite">
+        <h2 id="resultsHeading">Your estimated costs</h2>
+        <div class="result-hero">
+          <div class="result-label">Monthly EMI</div>
+          <p class="emi-value" id="emi">—</p>
+        </div>
+        <div class="metrics">
+          <div class="metric"><span>Total interest payable</span><strong id="interest">—</strong></div>
+          <div class="metric"><span>Total repayment cost <span class="optional">(incl. fee)</span></span><strong id="total">—</strong></div>
+          <div class="metric"><span>Processing fee</span><strong id="feeResult">—</strong></div>
+          <div class="metric"><span>Extra cost over upfront payment</span><strong id="extra">—</strong></div>
+        </div>
+        <p class="awareness">A longer tenure can lower your monthly EMI, but you’ll usually pay more interest overall. Compare both the monthly instalment and the full repayment cost before deciding.</p>
+        <p class="disclaimer">Estimate only. Assumes fixed monthly repayments at the entered annual rate; actual lender terms, fees and rounding may differ. This is not financial advice or a loan offer.</p>
+      </section>
+    </div>
+    <footer class="footer">EMI Reality Check · Educational tool</footer>
+  </main>
+
+  <script>
+    const form = document.getElementById('emiForm');
+    const error = document.getElementById('error');
+    const fields = {
+      amount: document.getElementById('amount'),
+      rate: document.getElementById('rate'),
+      months: document.getElementById('months'),
+      fee: document.getElementById('fee')
+    };
+    const money = value => new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: 'INR',
+      maximumFractionDigits: 2
+    }).format(value);
+
+    function calculate(event) {
+      event.preventDefault();
+      error.textContent = '';
+
+      const amountValue = fields.amount.value.trim();
+      const rateValue = fields.rate.value.trim();
+      const monthsValue = fields.months.value.trim();
+      const feeValue = fields.fee.value.trim();
+      if (!amountValue || !rateValue || !monthsValue) {
+        error.textContent = 'Enter a loan amount, annual interest rate and tenure to calculate your EMI.';
+        return;
+      }
+
+      const principal = Number(amountValue);
+      const annualRate = Number(rateValue);
+      const months = Number(monthsValue);
+      const fee = feeValue === '' ? 0 : Number(feeValue);
+      if (!Number.isFinite(principal) || principal <= 0) {
+        error.textContent = 'Loan / purchase amount must be greater than zero.';
+        fields.amount.focus();
+        return;
+      }
+      if (!Number.isFinite(annualRate) || annualRate < 0) {
+        error.textContent = 'Annual interest rate must be zero or greater.';
+        fields.rate.focus();
+        return;
+      }
+      if (!Number.isInteger(months) || months <= 0) {
+        error.textContent = 'Tenure must be a whole number of months greater than zero.';
+        fields.months.focus();
+        return;
+      }
+      if (!Number.isFinite(fee) || fee < 0) {
+        error.textContent = 'Processing fee must be zero or greater, or left blank.';
+        fields.fee.focus();
+        return;
+      }
+
+      const monthlyRate = (annualRate / 12) / 100;
+      const growth = Math.pow(1 + monthlyRate, months);
+      const emi = monthlyRate === 0
+        ? principal / months
+        : principal * monthlyRate * growth / (growth - 1);
+      const interest = emi * months - principal;
+      const totalCost = emi * months + fee;
+      const extraCost = totalCost - principal;
+
+      document.getElementById('emi').textContent = money(emi);
+      document.getElementById('interest').textContent = money(interest);
+      document.getElementById('total').textContent = money(totalCost);
+      document.getElementById('feeResult').textContent = money(fee);
+      document.getElementById('extra').textContent = money(extraCost);
+    }
+
+    form.addEventListener('submit', calculate);
+  </script>
 </body>
 </html>
